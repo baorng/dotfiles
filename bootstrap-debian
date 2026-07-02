@@ -116,7 +116,7 @@ grep -qF 'brew shellenv' ~/.bashrc 2>/dev/null || {
 grep -qF 'interactive-fish' ~/.bashrc 2>/dev/null || printf '%s\n' \
   '' \
   '# interactive-fish: humans get fish; scripts and AI agents stay in bash.' \
-  'if [[ $- == *i* && -z ${FISH_LAUNCHED:-} ]]; then' \
+  'if [[ $- == *i* && -t 0 && -t 1 && -z ${FISH_LAUNCHED:-} ]]; then' \
   '    for _f in /home/linuxbrew/.linuxbrew/bin/fish /usr/bin/fish; do' \
   '        [ -x "$_f" ] && { export FISH_LAUNCHED=1; exec "$_f"; }' \
   '    done' \
