@@ -12,3 +12,8 @@ desc = "Reveal hovered file in Finder"
 on = [ "g", "l" ]
 run = "shell --orphan -- qlmanage -p %h"
 desc = "Quick Look hovered file"
+
+[[mgr.prepend_keymap]]
+on = [ "g", "n" ]
+run = "cd sftp://netcup"
+desc = "Go to netcup"

@@ -1,0 +1,5 @@
+[services.netcup]
+type = "sftp"
+host = "netcup"
+user = "bao"
+port = 22

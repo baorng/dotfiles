@@ -147,7 +147,7 @@ window_rules:
 
   - commands: ["move --workspace `"]
     match:
-      - window_process: { regex: "Ghostty|ghostty" }
+      - window_process: { regex: "Ghostty|ghostty|cmux" }
 
   - commands: ["move --workspace 1"]
     match:
