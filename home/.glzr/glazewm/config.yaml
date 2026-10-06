@@ -155,7 +155,7 @@ window_rules:
 
   - commands: ["move --workspace 2"]
     match:
-      - window_process: { regex: "Claude|Codex" }
+      - window_process: { regex: "Claude|ChatGPT" }
 
   - commands: ["move --workspace 3"]
     match:
