@@ -61,6 +61,12 @@ gaps:
         right: '8px'
         bottom: '8px'
         left: '8px'
+    - monitor: 'DELL U2725QE'
+      outer_gap:
+        top: '40px'
+        right: '8px'
+        bottom: '8px'
+        left: '8px'
 
 window_effects:
   # Visual effects to apply to the focused window.
