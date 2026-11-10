@@ -301,7 +301,7 @@ keybindings:
     bindings: ['alt+shift+e']
 
   # Re-evaluate configuration file.
-  - commands: ['shell-exec /usr/bin/pkill -9 -x zebar', 'shell-exec /usr/bin/open -gj -a Zebar', 'wm-reload-config']
+  - commands: ['shell-exec /bin/sh -c ~/.glzr/glazewm/restart-zebar.sh', 'wm-reload-config']
     bindings: ['alt+shift+r']
 
   # Redraw all windows.
