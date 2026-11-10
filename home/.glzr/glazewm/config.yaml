@@ -141,10 +141,10 @@ workspaces:
   - name: '3'
   - name: '4'
   - name: '5'
-  # Startup landing zone for unmatched existing windows.
   - name: '6'
-    bind_to_monitor: 0
+  # Startup landing zone for unmatched existing windows.
   - name: '7'
+    bind_to_monitor: 0
   - name: '8'
   - name: '9'
   - name: '0'
@@ -167,17 +167,17 @@ window_rules:
     match:
       - window_process: { regex: "^(Antigravity|Code|Visual Studio Code)$" }
 
-  - commands: ["move --workspace 4"]
+  - commands: ["move --workspace 8"]
     match:
       - window_process: { regex: "Obsidian" }
 
-  - commands: ["move --workspace 5"]
-    match:
-      - window_process: { regex: "Todoist" }
-
   - commands: ["move --workspace 9"]
     match:
-      - window_process: { regex: "Mail" }
+      - window_process: { regex: "^(Todoist|Google Calendar)$" }
+
+  - commands: ["move --workspace 0"]
+    match:
+      - window_process: { regex: "^(Mail|Gmail)$" }
 
   - commands: ["move --workspace 0"]
     match:
