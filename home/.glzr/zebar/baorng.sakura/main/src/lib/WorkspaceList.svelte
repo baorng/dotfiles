@@ -6,14 +6,16 @@
 </script>
 
 <div class="flex-fill anchor-centre-left spacing-10">
-  <div class="fill-flow spacing-5 group-container">
+  <!-- Hovering the group swaps every dot for its workspace's name. -->
+  <div class="fill-flow spacing-5 group-container workspace-group">
     {#each workspaces as workspace (workspace.name)}
       <div
         class={`anchor-centre workspace-container ${
           workspace.focused ? "workspace-active" : ""
         }`}
       >
-        <p>•</p>
+        <p class="workspace-dot">•</p>
+        <p class="workspace-name">{workspace.name}</p>
       </div>
     {/each}
   </div>

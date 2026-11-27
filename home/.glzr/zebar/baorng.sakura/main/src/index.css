@@ -123,8 +123,32 @@ body {
   font-size: 20px;
 }
 
+.workspace-container {
+  position: relative;
+}
+
 .workspace-container p {
   transform: translateY(1px);
+  transition: opacity 120ms ease-out;
+}
+
+.workspace-name {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0;
+}
+
+.workspace-group:hover .workspace-dot {
+  opacity: 0;
+}
+
+.workspace-group:hover .workspace-name {
+  opacity: 1;
 }
 
 svg path {
