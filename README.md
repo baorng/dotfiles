@@ -48,6 +48,7 @@ The active system is now the symlink-based installer on `main`.
 |---|---|
 | `home/.config/fish` | `~/.config/fish` |
 | `home/.config/ghostty` | `~/.config/ghostty` |
+| `home/.config/karabiner` | `~/.config/karabiner` |
 | `home/.config/rift` | `~/.config/rift` |
 | `home/.config/yazi` | `~/.config/yazi` |
 | `home/.glzr` | `~/.glzr` |

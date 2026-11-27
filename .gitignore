@@ -20,3 +20,6 @@ home/.config/fish/config.fish
 home/.config/fish/fish_variables
 home/.config/fish/completions/
 home/.config/fish/conf.d/rustup.fish
+
+# Karabiner rewrites karabiner.json and snapshots old copies here
+home/.config/karabiner/automatic_backups/
