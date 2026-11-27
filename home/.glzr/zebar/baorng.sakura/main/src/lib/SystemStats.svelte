@@ -43,11 +43,7 @@
 
   {#if battery}
     <div class="group-container anchor-centre extra-padding">
-      <BatteryIcon
-        chargePercent={battery.chargePercent}
-        isCharging={battery.isCharging}
-        state={battery.state}
-      />
+      <BatteryIcon chargePercent={battery.chargePercent} state={battery.state} />
       <p class="pad-5-lr">Battery: {formatBatteryCharge(battery.chargePercent)}%</p>
     </div>
   {/if}

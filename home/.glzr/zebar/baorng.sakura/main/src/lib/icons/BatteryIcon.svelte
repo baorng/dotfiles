@@ -1,23 +1,29 @@
 <script lang="ts">
   import type { BatteryOutput } from "zebar";
-  import { batteryFillWidth } from "../view-model";
 
-  let {
-    chargePercent,
-    isCharging,
-    state,
-  }: Pick<BatteryOutput, "chargePercent" | "isCharging" | "state"> = $props();
+  let { chargePercent, state }: Pick<BatteryOutput, "chargePercent" | "state"> = $props();
 
-  let showBolt = $derived(isCharging || state === "charging");
+  // Zebar's battery library calls "plugged in, but held below full" (charge
+  // limit, optimised charging) `unknown`, so anything but discharging means
+  // the Mac is on power, as the macOS menu bar shows it.
+  let power = $derived(
+    state === "charging" ? "charging" : state === "discharging" ? "battery" : "plugged",
+  );
+  let fill = $derived((19 * Math.min(100, Math.max(0, chargePercent))) / 100);
+  let low = $derived(power === "battery" && chargePercent < 20);
 </script>
 
-<svg class="battery-icon" xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 0 24 24" width="20px">
-  <path
-    class="battery-icon-shell"
-    d="M3.75 7.5h14.5a1.75 1.75 0 0 1 1.75 1.75v5.5a1.75 1.75 0 0 1-1.75 1.75H3.75A1.75 1.75 0 0 1 2 14.75v-5.5A1.75 1.75 0 0 1 3.75 7.5Zm17.25 2.75h1.25v3.5H21v-3.5ZM4 9.5v5h14v-5H4Z"
-  ></path>
-  <rect x="4.5" y="10" width={batteryFillWidth(chargePercent)} height="4" rx="1" fill="var(--accent)"></rect>
-  {#if showBolt}
-    <path class="battery-icon-bolt" d="M11.8 5.5 8.8 12h2.4l-1 6.5 4-8h-2.5l1.1-5Z"></path>
+<!-- The macOS menu bar battery shape, in the bar's single-colour icon style. -->
+<svg class="battery-icon" class:battery-low={low} viewBox="0 0 27 13" width="22" height="20">
+  <rect class="battery-shell" x="0.75" y="0.75" width="22.5" height="11.5" rx="3.5" />
+  <path class="battery-nub" d="M24.5 4.25h0.5a1.25 1.25 0 0 1 1.25 1.25v2a1.25 1.25 0 0 1-1.25 1.25h-0.5Z" />
+  <rect class="battery-level" x="2.5" y="2.5" width={fill} height="8" rx="1.75" />
+  {#if power === "charging"}
+    <path class="battery-badge" d="M13.2 1.2 8.4 7.3h3.4l-1 4.5 4.8-6.1h-3.4Z" />
+  {:else if power === "plugged"}
+    <path
+      class="battery-badge"
+      d="M10 2.6v1.8H9v2.2a3 3 0 0 0 2.2 2.9v0.9h1.6V9.5A3 3 0 0 0 15 6.6V4.4h-1V2.6h-1.2v1.8h-1.6V2.6Z"
+    />
   {/if}
 </svg>

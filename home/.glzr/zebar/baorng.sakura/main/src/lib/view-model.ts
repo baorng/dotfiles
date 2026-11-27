@@ -150,11 +150,6 @@ export function formatBatteryCharge(chargePercent: number): string {
   return Math.round(chargePercent).toString();
 }
 
-export function batteryFillWidth(chargePercent: number): number {
-  const clampedCharge = Math.min(100, Math.max(0, chargePercent));
-  return 13 * (clampedCharge / 100);
-}
-
 export function getWeatherName(weatherStatus: WeatherStatus): string {
   return WEATHER_MAP_NAME[weatherStatus];
 }

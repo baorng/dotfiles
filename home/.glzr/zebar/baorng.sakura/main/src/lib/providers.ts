@@ -37,9 +37,9 @@ export function watchSystemStats(onChange: (stats: SystemStats) => void): void {
   void watch("memory", { type: "memory", refreshInterval: 5000 }, (memory) => [
     Math.round(memory.usage),
   ]);
-  void watch("battery", { type: "battery", refreshInterval: 60_000 }, (battery) => [
+  // Frequent enough that plugging in shows up promptly; repaints only on change.
+  void watch("battery", { type: "battery", refreshInterval: 10_000 }, (battery) => [
     Math.round(battery.chargePercent),
-    battery.isCharging,
     battery.state,
   ]);
 }

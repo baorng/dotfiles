@@ -156,19 +156,36 @@ svg path {
   fill: var(--accent);
 }
 
+.battery-icon {
+  --battery-colour: var(--accent);
+}
+
 .battery-icon path {
   transform: none;
 }
 
-.battery-icon-shell {
-  fill: var(--accent);
+.battery-shell {
+  fill: none;
+  stroke: var(--battery-colour);
+  stroke-width: 1.25px;
 }
 
-.battery-icon-bolt {
+.battery-icon .battery-nub,
+.battery-level {
+  fill: var(--battery-colour);
+}
+
+/* Cut out of the charge level, with a thin edge where it overhangs it. */
+.battery-icon .battery-badge {
   fill: var(--bg-main);
-  stroke: var(--accent);
-  stroke-width: 0.4px;
+  stroke: var(--battery-colour);
+  stroke-width: 0.75px;
   stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.battery-low {
+  --battery-colour: #ff5f6d;
 }
 
 .workspace-active {
