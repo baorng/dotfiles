@@ -1,0 +1,180 @@
+# Rift config, ported from ~/.glzr/glazewm/config.yaml.
+# Written against Rift 0.8.6, which rejects unknown keys: check
+# /opt/homebrew/opt/rift/share/rift/rift.default.toml before adding any.
+
+[settings]
+animate = false
+# Only the scrolling row animates (it has its own switch). A short slide that
+# starts at full speed, so focus changes feel immediate.
+animation_duration = 0.15
+animation_easing = "ease_out_circ"
+# Every frame asks each app to move its window; fewer frames lets slow apps
+# keep up.
+animation_fps = 60.0
+
+# Manage every Space without pressing a toggle first, as GlazeWM does.
+default_disable = false
+
+focus_follows_mouse = false
+# GlazeWM only jumped the cursor between monitors; Rift can only follow every
+# focus change, so this stays off.
+mouse_follows_focus = false
+mouse_hides_on_focus = false
+
+auto_focus_blacklist = []
+
+# Run directly, without a shell. After a software-update restart, macOS
+# reopens Chrome's web apps as blank tabs in one browser window; launching them
+# through their own app shims restores them as proper app windows.
+run_on_start = [
+  "/usr/bin/open -gj -a Zebar",
+  # Gmail and Google Calendar.
+  "/usr/bin/open -gj -b com.google.Chrome.app.fmgjjmmmlfnkbppncabfkddbjimcfncm",
+  "/usr/bin/open -gj -b com.google.Chrome.app.kjbdgfilnfhdoflbpgamdcdgpehopbep",
+]
+
+hot_reload = true
+
+[settings.layout]
+mode = "traditional"
+window_insertion_point = "next_to_selection"
+
+[settings.layout.scrolling]
+# Two columns visible at once, all the same width.
+column_width_ratio = 0.5
+preserve_window_sizes = false
+
+[settings.layout.stack]
+# Accordion as tabs along the top, with the windows fully overlapping.
+default_orientation = "horizontal"
+stack_offset = 0.0
+
+[settings.layout.gaps.outer]
+top = 8
+left = 8
+bottom = 8
+right = 8
+
+[settings.layout.gaps.inner]
+horizontal = 8
+vertical = 8
+
+# DELL U2725QE: leave room for the 35px Zebar bar. The built-in display keeps
+# the bar in the notch strip, which Rift already excludes.
+[settings.layout.gaps.per_display."8A611D8B-CB53-442E-967D-6D9CFB48A24D".outer]
+top = 40
+left = 8
+bottom = 8
+right = 8
+
+[virtual_workspaces]
+# One numbered set shared by all displays, as in GlazeWM.
+mode = "global"
+enabled = true
+default_workspace_count = 11
+auto_assign_windows = true
+preserve_focus_per_workspace = true
+workspace_auto_back_and_forth = false
+prevent_wrapping = false
+reapply_app_rules_on_title_change = false
+# VS Code windows are too big to tile, and the comms workspace holds too many
+# apps to tile: accordion for the first, a scrolling row for the second.
+workspace_rules = [
+  { workspace = 3, layout = "stack" },
+  { workspace = 10, layout = "scrolling" },
+]
+
+# Index 7 is workspace "7": the landing zone for windows no rule matches.
+default_workspace = 7
+
+# Keyboard-row order. Rules and bindings below use the zero-based index, so
+# workspace "0" is index 10.
+workspace_names = ["`", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]
+
+# Matched by exact bundle id: `app_name` is a case-insensitive substring match
+# in both directions, so "Code" would also catch Xcode.
+app_rules = [
+  { app_id = "com.mitchellh.ghostty", workspace = 0 },
+  { app_id = "com.cmuxterm.app", workspace = 0 },
+  { app_id = "app.zen-browser.zen", workspace = 1 },
+  { app_id = "com.anthropic.claudefordesktop", workspace = 2 },
+  { app_id = "com.openai.codex", workspace = 2 },
+  { app_id = "com.google.antigravity", workspace = 3 },
+  { app_id = "com.microsoft.VSCode", workspace = 3 },
+  { app_id = "md.obsidian", workspace = 8 },
+  { app_id = "com.todoist.mac.Todoist", workspace = 9 },
+  # Google Calendar (Chrome app).
+  { app_id = "com.google.Chrome.app.kjbdgfilnfhdoflbpgamdcdgpehopbep", workspace = 9 },
+  { app_id = "com.apple.mail", workspace = 10 },
+  # Gmail (Chrome app).
+  { app_id = "com.google.Chrome.app.fmgjjmmmlfnkbppncabfkddbjimcfncm", workspace = 10 },
+  { app_id = "com.hnc.Discord", workspace = 10 },
+  { app_id = "ru.keepcoder.Telegram", workspace = 10 },
+  { app_id = "com.vng.zalo", workspace = 10 },
+  { app_id = "com.glzr.zebar", manage = false },
+]
+
+[modifier_combinations]
+comb1 = "Alt + Shift"
+
+[keys]
+"Alt + H" = { move_focus = "left" }
+"Alt + J" = { move_focus = "down" }
+"Alt + K" = { move_focus = "up" }
+"Alt + L" = { move_focus = "right" }
+
+"comb1 + H" = { move_node = "left" }
+"comb1 + J" = { move_node = "down" }
+"comb1 + K" = { move_node = "up" }
+"comb1 + L" = { move_node = "right" }
+
+# Resize along the nearest applicable split.
+"Alt + Comma" = { resize_window_shrink = "smart" }
+"Alt + Period" = { resize_window_grow = "smart" }
+
+"Alt + X" = { exec = ["/usr/bin/perl", "-e", "sleep(1);exec(q(/usr/bin/pmset),q(sleepnow))"] }
+
+# Cycles side by side -> rows -> accordion.
+"Alt + T" = { exec = ["/bin/sh", "-c", "~/.config/rift/cycle-layout.sh"] }
+"comb1 + T" = { toggle_window_floating = { center = true } }
+
+# Zoom: within the gaps, so the bar stays visible.
+"Alt + F" = "toggle_fullscreen_within_gaps"
+
+"comb1 + Q" = "close_window"
+"comb1 + E" = "save_and_exit"
+# Reloads this file and relaunches the bar.
+"comb1 + R" = { exec = ["/bin/sh", "-c", "~/.config/rift/reload.sh"] }
+
+# Back to the workspace that last had focus.
+"Alt + Tab" = "switch_to_last_workspace"
+
+"Alt + Backquote" = { switch_to_workspace = 0 }
+"Alt + 1" = { switch_to_workspace = 1 }
+"Alt + 2" = { switch_to_workspace = 2 }
+"Alt + 3" = { switch_to_workspace = 3 }
+"Alt + 4" = { switch_to_workspace = 4 }
+"Alt + 5" = { switch_to_workspace = 5 }
+"Alt + 6" = { switch_to_workspace = 6 }
+"Alt + 7" = { switch_to_workspace = 7 }
+"Alt + 8" = { switch_to_workspace = 8 }
+"Alt + 9" = { switch_to_workspace = 9 }
+"Alt + 0" = { switch_to_workspace = 10 }
+
+# Whole workspace to the neighbouring display.
+"Alt + Ctrl + H" = { move_workspace_to_display = { selector = "left" } }
+"Alt + Ctrl + J" = { move_workspace_to_display = { selector = "down" } }
+"Alt + Ctrl + K" = { move_workspace_to_display = { selector = "up" } }
+"Alt + Ctrl + L" = { move_workspace_to_display = { selector = "right" } }
+
+"comb1 + Backquote" = { move_window_to_workspace = { workspace = 0, follow = true } }
+"comb1 + 1" = { move_window_to_workspace = { workspace = 1, follow = true } }
+"comb1 + 2" = { move_window_to_workspace = { workspace = 2, follow = true } }
+"comb1 + 3" = { move_window_to_workspace = { workspace = 3, follow = true } }
+"comb1 + 4" = { move_window_to_workspace = { workspace = 4, follow = true } }
+"comb1 + 5" = { move_window_to_workspace = { workspace = 5, follow = true } }
+"comb1 + 6" = { move_window_to_workspace = { workspace = 6, follow = true } }
+"comb1 + 7" = { move_window_to_workspace = { workspace = 7, follow = true } }
+"comb1 + 8" = { move_window_to_workspace = { workspace = 8, follow = true } }
+"comb1 + 9" = { move_window_to_workspace = { workspace = 9, follow = true } }
+"comb1 + 0" = { move_window_to_workspace = { workspace = 10, follow = true } }

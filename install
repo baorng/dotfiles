@@ -56,5 +56,6 @@ link_path() {
 
 link_path ".config/fish"
 link_path ".config/ghostty"
+link_path ".config/rift"
 link_path ".config/yazi"
 link_path ".glzr"
