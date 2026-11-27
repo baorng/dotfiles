@@ -26,17 +26,14 @@ export type MonitorLike = {
   name?: string | null;
   deviceName?: string | null;
   scaleFactor?: number | null;
+  x?: number | null;
+  position?: { x?: number | null } | null;
   width?: number | null;
   height?: number | null;
   size?: {
     width?: number | null;
     height?: number | null;
   } | null;
-};
-
-export type WorkspaceLike = {
-  hasFocus?: boolean;
-  name?: string | null;
 };
 
 const WEATHER_MAP_NAME: Record<WeatherStatus, string> = {
@@ -54,11 +51,99 @@ const WEATHER_MAP_NAME: Record<WeatherStatus, string> = {
   clear_night: "Clear Night",
 };
 
-export function isFocusedWorkspace(
-  workspace: WorkspaceLike,
-  focusedWorkspace: WorkspaceLike | undefined,
-): boolean {
-  return workspace.hasFocus === true || workspace === focusedWorkspace;
+export type WorkspaceDot = {
+  name: string;
+  focused: boolean;
+};
+
+export type RiftWindow = {
+  id: { pid: number; idx: number };
+  app_name: string;
+  bundle_id?: string | null;
+  is_focused: boolean;
+  layout_position?: { column: number; row: number } | null;
+};
+
+export type RiftWorkspace = {
+  name: string;
+  is_active: boolean;
+  window_count: number;
+  display_uuid?: string | null;
+  layout_mode?: string | null;
+  windows?: RiftWindow[];
+};
+
+export type WindowChip = {
+  key: string;
+  name: string;
+  bundleId: string | undefined;
+  focused: boolean;
+};
+
+export type RiftDisplay = {
+  uuid: string;
+  name?: string | null;
+  frame: { origin: { x: number }; size: { width: number } };
+};
+
+export type RiftState = {
+  workspaces: RiftWorkspace[];
+  displays: RiftDisplay[];
+};
+
+// Rift keeps every configured workspace alive, so empty hidden ones are
+// dropped. Each bar shows its own monitor's
+// workspaces, or all of them when the monitor cannot be matched to a display.
+export function riftWorkspaceDots(
+  state: RiftState,
+  monitor: MonitorLike | undefined,
+): WorkspaceDot[] {
+  const display = findRiftDisplay(state.displays, monitor);
+
+  return state.workspaces
+    .filter((workspace) => !display || workspace.display_uuid === display.uuid)
+    .filter((workspace) => workspace.is_active || workspace.window_count > 0)
+    .map((workspace) => ({ name: workspace.name, focused: workspace.is_active }));
+}
+
+// A scrolling workspace keeps some windows off-screen, so its bar lists them
+// all, left to right. Other layouts already show every window.
+export function riftWindowRow(state: RiftState, monitor: MonitorLike | undefined): WindowChip[] {
+  const display = findRiftDisplay(state.displays, monitor);
+  const workspace = state.workspaces.find(
+    (workspace) => workspace.is_active && workspace.display_uuid === display?.uuid,
+  );
+  if (!display || workspace?.layout_mode !== "scrolling") return [];
+
+  const position = (window: RiftWindow) => window.layout_position ?? { column: 0, row: 0 };
+
+  return [...(workspace.windows ?? [])]
+    .sort(
+      (a, b) => position(a).column - position(b).column || position(a).row - position(b).row,
+    )
+    .map((window) => ({
+      key: `${window.id.pid}:${window.id.idx}`,
+      name: window.app_name,
+      bundleId: window.bundle_id ?? undefined,
+      focused: window.is_focused,
+    }));
+}
+
+// Tauri does not always report the display's real name, so fall back to its
+// horizontal position and width, which both sides report in logical points.
+function findRiftDisplay(
+  displays: RiftDisplay[],
+  monitor: MonitorLike | undefined,
+): RiftDisplay | undefined {
+  if (!monitor) return undefined;
+
+  return (
+    displays.find((display) => display.name === monitor.name) ??
+    displays.find(
+      (display) =>
+        display.frame.origin.x === monitor.x && display.frame.size.width === monitor.width,
+    )
+  );
 }
 
 export function formatBatteryCharge(chargePercent: number): string {
@@ -83,6 +168,7 @@ export function toLogicalMonitor(monitor: MonitorLike | null | undefined): Monit
   return {
     name: monitor.name,
     deviceName: monitor.deviceName,
+    x: Number(monitor.x ?? monitor.position?.x) / divisor,
     width: getMonitorWidth(monitor) / divisor,
     height: getMonitorHeight(monitor) / divisor,
   };

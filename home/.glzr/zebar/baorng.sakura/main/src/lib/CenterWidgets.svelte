@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { DateOutput, WeatherOutput } from "zebar";
+  import type { WeatherOutput } from "zebar";
   import SystemIcon from "./icons/SystemIcon.svelte";
   import WeatherIcon from "./icons/WeatherIcon.svelte";
   import {
@@ -10,11 +10,11 @@
   } from "./view-model";
 
   let {
-    date,
+    clock,
     nativeMonitor,
     weather,
   }: {
-    date?: DateOutput;
+    clock: string;
     nativeMonitor?: MonitorLike;
     weather?: WeatherOutput;
   } = $props();
@@ -36,6 +36,6 @@
 
   <div class="center-widget notch-right-widget group-container anchor-centre extra-padding">
     <SystemIcon name="clock" />
-    <p class="pad-5-lr">{date?.formatted}</p>
+    <p class="pad-5-lr">{clock}</p>
   </div>
 </div>

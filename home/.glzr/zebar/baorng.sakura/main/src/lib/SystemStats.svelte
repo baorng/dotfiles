@@ -19,13 +19,11 @@
 </script>
 
 <div class="flex-fill anchor-centre-right spacing-10">
-  {#if audio}
+  {#if audio?.defaultPlaybackDevice}
+    {@const device = audio.defaultPlaybackDevice}
     <div class="group-container anchor-centre extra-padding">
-      <VolumeIcon
-        volumePercentage={audio.defaultPlaybackDevice.volume}
-        isMuted={audio.defaultPlaybackDevice.isMuted}
-      />
-      <p class="pad-5-lr">Volume: {audio.defaultPlaybackDevice.volume}%</p>
+      <VolumeIcon volumePercentage={device.volume} isMuted={device.isMuted} />
+      <p class="pad-5-lr">Volume: {device.volume}%</p>
     </div>
   {/if}
 

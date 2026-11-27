@@ -154,6 +154,30 @@ svg path {
   font-size: 24px;
 }
 
+.window-chip {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+}
+
+.window-chip img {
+  width: 16px;
+  height: 16px;
+}
+
+.window-chip p {
+  padding: 0 4px;
+}
+
+.window-chip:has(p) {
+  width: auto;
+}
+
+.window-focused {
+  background-color: var(--workspace-bg);
+  color: var(--bg-main);
+}
+
 html,
 body,
 #root {
