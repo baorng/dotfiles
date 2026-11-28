@@ -176,10 +176,6 @@ export function getNotchCssVariables(monitor: MonitorLike | undefined): string |
   return `--notch-left: ${bounds.left}px; --notch-right: ${bounds.right}px; --notch-margin: ${NOTCH_MARGIN}px;`;
 }
 
-export function shouldDodgeNotch(monitor: MonitorLike | undefined): boolean {
-  return getNotchBounds(monitor) !== null;
-}
-
 function getNotchBounds(monitor: MonitorLike | undefined): { left: number; right: number } | null {
   const screen = getMatchingScreenSafeArea(monitor);
   if (!screen?.auxiliaryTopLeftArea || !screen.auxiliaryTopRightArea) {

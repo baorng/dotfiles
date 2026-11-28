@@ -40,25 +40,26 @@
   height: 100%;
 }
 
-.notch-dodge {
+/* The pills sit either side of the screen centre, or of the notch when there is one. */
+.centre-split {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 
-.notch-dodge .center-widget {
+.centre-split .center-widget {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
   pointer-events: auto;
 }
 
-.notch-dodge .notch-left-widget {
-  right: calc(100% - var(--notch-left) + var(--notch-margin));
+.centre-split .split-left-widget {
+  right: calc(100% - var(--notch-left, 50%) + var(--notch-margin, 5px));
 }
 
-.notch-dodge .notch-right-widget {
-  left: calc(var(--notch-right) + var(--notch-margin));
+.centre-split .split-right-widget {
+  left: calc(var(--notch-right, 50%) + var(--notch-margin, 5px));
 }
 
 .anchor-centre {
