@@ -95,7 +95,7 @@ workspace_names = ["`", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]
 # in both directions, so "Code" would also catch Xcode.
 app_rules = [
   { app_id = "com.mitchellh.ghostty", workspace = 0 },
-  { app_id = "com.cmuxterm.app", workspace = 0 },
+  { app_id = "com.superlogical.rex", workspace = 0 },
   { app_id = "app.zen-browser.zen", workspace = 1 },
   { app_id = "com.anthropic.claudefordesktop", workspace = 2 },
   { app_id = "com.openai.codex", workspace = 2 },
