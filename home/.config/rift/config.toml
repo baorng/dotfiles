@@ -141,7 +141,9 @@ comb1 = "Alt + Shift"
 # Zoom: within the gaps, so the bar stays visible.
 "Alt + F" = "toggle_fullscreen_within_gaps"
 
-"comb1 + Q" = "close_window"
+# Presses the window's close button, as GlazeWM does. Rift's own close_window
+# sends Cmd-W, which only closes a tab in tabbed apps.
+"comb1 + Q" = { exec = ["/usr/bin/osascript", "-e", 'tell application "System Events" to tell (first process whose frontmost is true) to click (first button of (value of attribute "AXFocusedWindow") whose subrole is "AXCloseButton")'] }
 "comb1 + E" = "save_and_exit"
 # Reloads this file and relaunches the bar.
 "comb1 + R" = { exec = ["/bin/sh", "-c", "~/.config/rift/reload.sh"] }
