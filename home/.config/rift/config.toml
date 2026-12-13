@@ -102,6 +102,7 @@ app_rules = [
   { app_id = "app.zen-browser.zen", workspace = 1 },
   { app_id = "com.anthropic.claudefordesktop", workspace = 2 },
   { app_id = "com.openai.codex", workspace = 2 },
+  { app_id = "sh.paseo.desktop", workspace = 2 },
   { app_id = "com.google.antigravity", workspace = 3 },
   { app_id = "com.microsoft.VSCode", workspace = 3 },
   { app_id = "md.obsidian", workspace = 8 },
