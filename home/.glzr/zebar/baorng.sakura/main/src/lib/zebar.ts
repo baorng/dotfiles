@@ -20,12 +20,12 @@ type ShellProcess = { onStdout?: (data: string) => void; onExit?: () => void };
 const processes = new Map<number, ShellProcess>();
 let shellListener: Promise<unknown> | undefined;
 
-/** Starts a long-running process; returns a function that kills it. */
+/** Starts a long-running process and returns its pid. */
 export async function shellSpawn(
   program: string,
   args: string[],
   handlers: ShellProcess,
-): Promise<() => void> {
+): Promise<number> {
   shellListener ??= listen<{ pid: number; event: ShellEvent }>("shell-emit", ({ payload }) => {
     const process = processes.get(payload.pid);
     if (payload.event.type === "stdout") process?.onStdout?.(payload.event.data);
@@ -37,7 +37,16 @@ export async function shellSpawn(
   await shellListener;
   const pid = await invoke<number>("shell_spawn", { program, args, options: {} });
   processes.set(pid, handlers);
-  return () => void invoke("shell_kill", { processId: pid });
+  return pid;
+}
+
+/**
+ * Kills a process started by any of Zebar's windows. Zebar reports nothing
+ * for a process it kills, so `onExit` does not run.
+ */
+export function shellKill(pid: number): Promise<void> {
+  processes.delete(pid);
+  return invoke("shell_kill", { pid });
 }
 
 type ProviderResult<T> = { configHash: string; result: { output: T } | { error: string } };

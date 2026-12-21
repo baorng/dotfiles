@@ -36,6 +36,10 @@
             "argsRegex": "^(query (workspaces|displays)|subscribe mach \\*)$"
           },
           {
+            "program": "/usr/bin/pgrep",
+            "argsRegex": "^-o -x rift$"
+          },
+          {
             "program": "/usr/bin/osascript",
             "argsRegex": "^-l JavaScript -e ObjC\\.import\\(\"AppKit\"\\); function run\\(argv\\) \\{ const workspace = \\$\\.NSWorkspace\\.sharedWorkspace; const url = workspace\\.URLForApplicationWithBundleIdentifier\\(argv\\[0\\]\\); if \\(url\\.isNil\\(\\)\\) return \"\"; const size = 48; const rep = \\$\\.NSBitmapImageRep\\.alloc\\.initWithBitmapDataPlanesPixelsWidePixelsHighBitsPerSampleSamplesPerPixelHasAlphaIsPlanarColorSpaceNameBytesPerRowBitsPerPixel\\(null, size, size, 8, 4, true, false, \\$\\.NSCalibratedRGBColorSpace, 0, 0\\); \\$\\.NSGraphicsContext\\.setCurrentContext\\(\\$\\.NSGraphicsContext\\.graphicsContextWithBitmapImageRep\\(rep\\)\\); workspace\\.iconForFile\\(url\\.path\\)\\.drawInRect\\(\\$\\.NSMakeRect\\(0, 0, size, size\\)\\); \\$\\.NSGraphicsContext\\.currentContext\\.flushGraphics; return rep\\.representationUsingTypeProperties\\(\\$\\.NSBitmapImageFileTypePNG, \\$\\(\\)\\)\\.base64EncodedStringWithOptions\\(0\\)\\.js; \\} [A-Za-z0-9][A-Za-z0-9._-]*$"
           },

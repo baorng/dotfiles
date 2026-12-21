@@ -1,11 +1,16 @@
+import { getAllWindows, getCurrentWindow } from "@tauri-apps/api/window";
 import { countSpawn } from "./perf";
 import type { RiftDisplay, RiftState, RiftWorkspace } from "./view-model";
-import { shellExec, shellSpawn } from "./zebar";
+import { shellExec, shellKill, shellSpawn } from "./zebar";
 
 // Zebar is launched outside a login shell, so the Homebrew path is spelled out.
 // Every command here must also be allowed in zpack.json.
 const RIFT_CLI = "/opt/homebrew/bin/rift-cli";
+const PGREP = "/usr/bin/pgrep";
 const RETRY_MS = 5000;
+const WATCHDOG_MS = 10_000;
+// Each window records its subscriber's pid here, under its window label.
+const SUBSCRIBER_KEY = "rift-subscriber:";
 
 // Events only say what changed, so these trigger a fresh query. Title,
 // selection and stack events change nothing the bar shows.
@@ -19,6 +24,32 @@ const REFRESH_ON = new Set([
 
 type RiftEvent = { type: string; workspace_name?: string; display_uuid?: string | null };
 
+/** Rift's pid, or "" when it is not running or cannot be checked. */
+async function riftPid(): Promise<string> {
+  try {
+    return (await shellExec(PGREP, ["-o", "-x", "rift"])).stdout.trim();
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * Zebar leaves a window's processes running after the window is gone, and a
+ * reload replaces the window, so each reload would strand one subscriber.
+ * The old window can still be closing while its replacement loads, hence
+ * this runs repeatedly.
+ */
+async function killOrphanedSubscribers(): Promise<void> {
+  const live = new Set((await getAllWindows()).map((window) => window.label));
+  for (const key of Object.keys(localStorage)) {
+    if (!key.startsWith(SUBSCRIBER_KEY)) continue;
+    if (live.has(key.slice(SUBSCRIBER_KEY.length))) continue;
+    const pid = Number(localStorage.getItem(key));
+    localStorage.removeItem(key);
+    if (pid) await shellKill(pid).catch(() => {});
+  }
+}
+
 /**
  * Reports Rift's workspaces and displays whenever they change.
  *
@@ -31,6 +62,13 @@ export function watchRift(onChange: (state: RiftState) => void): void {
   let needDisplays = true;
   let running = false;
   let dirty = false;
+  const self = getCurrentWindow().label;
+  let subscriber: { pid: number; rift: string } | undefined;
+
+  const forgetSubscriber = () => {
+    subscriber = undefined;
+    localStorage.removeItem(SUBSCRIBER_KEY + self);
+  };
 
   const query = async <T>(target: string): Promise<T> => {
     countSpawn();
@@ -88,6 +126,7 @@ export function watchRift(onChange: (state: RiftState) => void): void {
 
   const connect = async () => {
     needDisplays = true;
+    const rift = await riftPid();
     if (!(await refresh())) {
       setTimeout(connect, RETRY_MS);
       return;
@@ -95,7 +134,7 @@ export function watchRift(onChange: (state: RiftState) => void): void {
 
     let buffered = "";
     countSpawn();
-    await shellSpawn(RIFT_CLI, ["subscribe", "mach", "*"], {
+    const pid = await shellSpawn(RIFT_CLI, ["subscribe", "mach", "*"], {
       onStdout: (data) => {
         // One JSON object per line, but output may arrive split or batched,
         // and Zebar may strip the newline from each line it forwards.
@@ -116,9 +155,28 @@ export function watchRift(onChange: (state: RiftState) => void): void {
           // Not a whole object yet.
         }
       },
-      onExit: () => setTimeout(connect, RETRY_MS),
+      onExit: () => {
+        forgetSubscriber();
+        setTimeout(connect, RETRY_MS);
+      },
     });
+    subscriber = { pid, rift };
+    localStorage.setItem(SUBSCRIBER_KEY + self, String(pid));
+  };
+
+  // The subscriber outlives the Rift it subscribed to and then hears nothing,
+  // so a restarted Rift is only noticed by its pid changing.
+  const watchdog = async () => {
+    await killOrphanedSubscribers().catch(() => {});
+    const current = subscriber;
+    if (!current) return;
+    const rift = await riftPid();
+    if (subscriber !== current || rift === current.rift) return;
+    forgetSubscriber();
+    await shellKill(current.pid).catch(() => {});
+    void connect();
   };
 
   void connect();
+  setInterval(watchdog, WATCHDOG_MS);
 }
